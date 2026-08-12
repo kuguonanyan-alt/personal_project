@@ -1,0 +1,43 @@
+{
+  "filesystem": {
+    "transport": "stdio",
+    "command": "npx",
+    "args": [
+      "-y",
+      "@modelcontextprotocol/server-filesystem",
+      "./data"
+    ],
+    "enable": true
+  },
+  "amap-maps": {
+    "transport": "stdio",
+    "command": "npx",
+    "args": [
+      "-y",
+      "@amap/amap-maps-mcp-server"
+    ],
+    "env": {
+      "AMAP_MAPS_API_KEY": "${env:AMAP_MAPS_API_KEY}"
+    },
+    "enable": false
+  },
+  "fetch": {
+    "transport": "stdio",
+    "command": "npx",
+    "args": [
+      "-y",
+      "@modelcontextprotocol/server-fetch"
+    ],
+    "enable": false
+  },
+  "sqlite": {
+    "transport": "stdio",
+    "command": "npx",
+    "args": [
+      "-y",
+      "mcp-sqlite",
+      "./data/chat_history.db"
+    ],
+    "enable": false
+  }
+}

@@ -1,0 +1,27 @@
+# Web 框架
+gradio~=6.10.0
+
+# LLM & LangChain
+langchain~=1.2.13
+langchain-openai~=1.1.12
+langchain-core~=1.2.23
+langchain-mcp-adapters~=0.1.7
+
+# 环境配置
+python-dotenv~=1.2.2
+
+# HTTP 客户端
+httpx>=0.24.1,<0.28
+requests~=2.33.1
+
+# 向量计算（RAG 引擎核心依赖）
+numpy~=1.26.4
+
+# 嵌入模型（RAG 语义检索，安装后自动拉取 torch / transformers）
+sentence-transformers~=3.0.1
+
+# 文档解析
+pypdf~=5.1.0
+
+# MySQL 数据库
+PyMySQL~=1.1.0

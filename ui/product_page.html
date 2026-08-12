@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>淘宝 - 精选好物推荐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .taobao-header {
+            background: linear-gradient(to right, #ff5000, #ff6600);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .taobao-logo {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+            text-decoration: none;
+        }
+
+        .taobao-logo:hover {
+            text-decoration: none;
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 550px;
+            margin: 0 30px;
+            display: flex;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px 14px;
+            font-size: 14px;
+            border: none;
+            border-radius: 4px 0 0 4px;
+            outline: none;
+        }
+
+        .search-btn {
+            background: #c41e3a;
+            color: white;
+            border: none;
+            padding: 0 24px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 0 4px 4px 0;
+            transition: background 0.2s;
+        }
+
+        .search-btn:hover {
+            background: #d93025;
+        }
+
+        .header-right {
+            color: white;
+            font-size: 14px;
+        }
+
+        .header-right a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .header-right a:hover {
+            text-decoration: underline;
+        }
+
+        .product-section {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 16px;
+            padding-left: 8px;
+            border-left: 4px solid #ff5000;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: box-shadow 0.3s, transform 0.3s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            background: #f8f8f8;
+        }
+
+        .product-info {
+            padding: 12px;
+        }
+
+        .product-name {
+            font-size: 13px;
+            color: #333;
+            line-height: 1.4;
+            height: 40px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 6px;
+        }
+
+        .price-current {
+            color: #c41e3a;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .price-original {
+            color: #999;
+            font-size: 12px;
+            text-decoration: line-through;
+            margin-left: 8px;
+        }
+
+        .product-sales {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .product-store {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .loading {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            padding: 30px 20px;
+            margin-top: 20px;
+        }
+
+        .pagination-info {
+            font-size: 14px;
+            color: #666;
+            margin-right: 20px;
+        }
+
+        .pagination button {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 40px;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            border-color: #ff5000;
+            color: #ff5000;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination button.active {
+            background: #ff5000;
+            color: white;
+            border-color: #ff5000;
+        }
+
+        .pagination-jump {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .pagination-jump input {
+            width: 50px;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .pagination-jump button {
+            background: #ff5000;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .pagination-jump button:hover {
+            background: #ff6600;
+        }
+
+        .page-numbers {
+            display: flex;
+            gap: 4px;
+        }
+
+        .page-numbers button {
+            min-width: 36px;
+            padding: 8px 10px;
+        }
+
+        .service-btn {
+            position: fixed;
+            right: 20px;
+            bottom: 50%;
+            transform: translateY(50%);
+            background: #ff5000;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(255,80,0,0.35);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .service-btn:hover {
+            transform: translateY(50%) scale(1.08);
+            background: #ff6600;
+            box-shadow: 0 6px 20px rgba(255,80,0,0.45);
+        }
+
+        .service-btn:active {
+            transform: translateY(50%) scale(0.98);
+        }
+
+        @media (max-width: 1024px) {
+            .product-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .taobao-header {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .search-container {
+                order: 3;
+                margin: 0;
+                width: 100%;
+                max-width: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .pagination {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            
+            .pagination-jump {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+
+        /* Toast 提示样式 */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            min-width: 280px;
+            max-width: 360px;
+            padding: 16px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transform: translateX(120%);
+            transition: transform 0.3s ease-out;
+            border-left: 4px solid;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left-color: #52c41a;
+        }
+
+        .toast.error {
+            border-left-color: #ff4d4f;
+        }
+
+        .toast-icon {
+            font-size: 24px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .toast.success .toast-icon {
+            color: #52c41a;
+        }
+
+        .toast.error .toast-icon {
+            color: #ff4d4f;
+        }
+
+        .toast-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .toast-message {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+            word-break: break-all;
+        }
+
+        .toast-close {
+            cursor: pointer;
+            color: #999;
+            font-size: 16px;
+            background: none;
+            border: none;
+            padding: 0;
+            flex-shrink: 0;
+            transition: color 0.2s;
+        }
+
+        .toast-close:hover {
+            color: #666;
+        }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(to right, #ff5000, #ff6600);
+            border-radius: 0 0 12px 12px;
+            transition: width linear;
+        }
+
+        .toast {
+            position: relative;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast 提示容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <header class="taobao-header">
+        <a href="#" class="taobao-logo">淘宝</a>
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="搜索商品、品牌、类别...">
+            <button class="search-btn">搜索</button>
+        </div>
+        <div class="header-right">
+            <a href="#">我的淘宝</a>
+            <a href="#">购物车</a>
+            <a href="#">收藏夹</a>
+        </div>
+    </header>
+
+    <main class="product-section">
+        <h2 class="section-title">精选好物 · 全球热销推荐</h2>
+        
+        <div class="product-grid" id="productGrid">
+            <div class="loading">⏳ 正在加载商品数据...</div>
+        </div>
+        
+        <div class="pagination" id="pagination" style="display:none;">
+            <span class="pagination-info" id="paginationInfo"></span>
+            <button id="prevBtn">⬅️ 上一页</button>
+            <div class="page-numbers" id="pageNumbers"></div>
+            <button id="nextBtn">下一页 ➡️</button>
+            <div class="pagination-jump">
+                <span>跳转到</span>
+                <input type="number" id="pageJump" min="1" value="1">
+                <span>页</span>
+                <button id="jumpBtn">前往</button>
+            </div>
+        </div>
+    </main>
+
+    <button class="service-btn" id="serviceBtn">
+        🤖 智能客服
+    </button>
+
+    <script>
+        const PAGE_SIZE = 12;
+        let currentPage = 1;
+        let totalPages = 1;
+        let totalItems = 0;
+        let currentKeyword = '';
+        let products = [];
+        
+        // 获取或创建用户ID（持久化保存到 localStorage 和 Cookie）
+        function getUserId() {
+            let userId = localStorage.getItem('userId');
+            if (!userId) {
+                userId = 'user_' + Math.random().toString(36).substring(2, 10);
+                localStorage.setItem('userId', userId);
+            }
+            // 同步到 Cookie，供智能客服后端读取
+            document.cookie = 'user_id=' + encodeURIComponent(userId) + ';path=/;SameSite=Lax';
+            return userId;
+        }
+        
+        // 初始化用户ID
+        const currentUserId = getUserId();
+
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            
+            if (!products || products.length === 0) {
+                if (currentKeyword) {
+                    grid.innerHTML = `<div class="loading">😔 未找到关于"${currentKeyword}"的商品</div>`;
+                } else {
+                    grid.innerHTML = '<div class="loading">📭 暂无商品数据</div>';
+                }
+                document.getElementById('pagination').style.display = 'none';
+                return;
+            }
+            
+            grid.innerHTML = products.map(product => {
+                const rating = product.rating || 0;
+                const ratingStars = '★'.repeat(Math.round(rating)) + '☆'.repeat(5 - Math.round(rating));
+                const priceSymbol = '¥';
+                const originalPrice = product.originalPrice && product.originalPrice > product.price 
+                    ? `<span class="price-original">${priceSymbol}${product.originalPrice}</span>` 
+                    : '';
+                return `
+                <div class="product-card" data-product-id="${product.id}" onclick="handleProductClick(this)">
+                    <img src="${product.image}" alt="${product.name}" class="product-image" loading="lazy" onerror="this.style.background='#f0f0f0';this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgMzAwIDMwMCI+PHJlY3Qgd2lkdGg9IjMwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmMGYwZjAiLz48dGV4dCB4PSIxNTAiIHk9IjE1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjOTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+Tm8gSW1hZ2U8L3RleHQ+PC9zdmc+'">
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-price">
+                            <span class="price-current">${priceSymbol}${product.price}</span>
+                            ${originalPrice}
+                        </div>
+                        <div class="product-sales">
+                            <span style="color:#ff9900;">${ratingStars}</span> ${rating} · ${product.sales || 0}
+                        </div>
+                        <div class="product-store">${product.store || ''}</div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /**
+         * 显示 Toast 提示
+         * @param {string} type - 提示类型：'success' | 'error'
+         * @param {string} title - 提示标题
+         * @param {string} message - 提示内容
+         * @param {number} duration - 显示时长（毫秒）
+         */
+        function showToast(type = 'success', title = '', message = '', duration = 3000) {
+            const container = document.getElementById('toastContainer');
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? '✓' : '✕';
+            const progressWidth = 100;
+            
+            toast.innerHTML = `
+                <span class="toast-icon">${icon}</span>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" onclick="this.closest('.toast').remove()">✕</button>
+                <div class="toast-progress" style="width: ${progressWidth}%"></div>
+            `;
+            
+            container.appendChild(toast);
+            
+            // 触发进入动画
+            requestAnimationFrame(() => {
+                toast.classList.add('show');
+            });
+            
+            // 进度条动画
+            const progress = toast.querySelector('.toast-progress');
+            progress.style.transition = 'width ' + duration + 'ms linear';
+            requestAnimationFrame(() => {
+                progress.style.width = '0%';
+            });
+            
+            // 自动消失
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, duration);
+        }
+
+        /**
+         * 点击商品时保存购买记录
+         * @param {HTMLElement} cardElement - 商品卡片元素
+         */
+        window.handleProductClick = function(cardElement) {
+            const productId = parseInt(cardElement.dataset.productId);
+            const product = products.find(p => p.id === productId);
+            
+            if (!product) {
+                console.error('未找到商品数据');
+                showToast('error', '操作失败', '未找到商品数据，请刷新页面重试');
+                return;
+            }
+            
+            // 先保存购买记录，再打开链接
+            savePurchase(product).then(success => {
+                if (success && product.url) {
+                    window.open(product.url, '_blank');
+                }
+            });
+        };
+
+        /**
+         * 异步保存购买记录到后端
+         * @param {Object} product - 商品数据
+         * @returns {Promise<boolean>} 是否保存成功
+         */
+        async function savePurchase(product) {
+            try {
+                const response = await fetch('/api/purchase', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        product_id: product.id,
+                        product_name: product.name,
+                        product_price: product.price,
+                        product_image: product.image || '',
+                        product_store: product.store || '',
+                        product_url: product.url || '',
+                        user_id: currentUserId
+                    })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        console.log('✅ 购买记录保存成功');
+                        showToast(
+                            'success',
+                            '购买成功！',
+                            `已将「${product.name.substring(0, 30)}${product.name.length > 30 ? '...' : ''}」加入购买记录，¥${product.price.toFixed(2)}`
+                        );
+                        return true;
+                    } else {
+                        console.warn('⚠️ 保存购买记录失败:', result.message);
+                        showToast('error', '保存失败', result.message || '购买记录保存失败，请稍后重试');
+                        return false;
+                    }
+                } else {
+                    showToast('error', '请求失败', '服务器响应异常，请稍后重试');
+                    return false;
+                }
+            } catch (error) {
+                console.warn('保存购买记录出错:', error);
+                showToast('error', '网络错误', '网络连接异常，请检查网络后重试');
+                return false;
+            }
+        }
+
+        function renderPagination() {
+            const pagination = document.getElementById('pagination');
+            const info = document.getElementById('paginationInfo');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const pageNumbers = document.getElementById('pageNumbers');
+            
+            if (totalItems === 0) {
+                pagination.style.display = 'none';
+                return;
+            }
+            
+            pagination.style.display = 'flex';
+            info.textContent = `第 ${currentPage} / ${totalPages} 页 | 共 ${totalItems} 件商品`;
+            
+            prevBtn.disabled = currentPage <= 1;
+            nextBtn.disabled = currentPage >= totalPages;
+            
+            let html = '';
+            const maxVisible = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+            startPage = Math.max(1, endPage - maxVisible + 1);
+            
+            if (startPage > 1) {
+                html += `<button onclick="goToPage(1)">1</button>`;
+                if (startPage > 2) html += `<span>...</span>`;
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+            
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) html += `<span>...</span>`;
+                html += `<button onclick="goToPage(${totalPages})">${totalPages}</button>`;
+            }
+            
+            pageNumbers.innerHTML = html;
+        }
+
+        window.goToPage = function(page) {
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            loadProducts(currentKeyword, page);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        async function loadProducts(keyword = '', page = 1) {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = '<div class="loading">⏳ 正在加载商品数据...</div>';
+            currentKeyword = keyword;
+            currentPage = page;
+            
+            try {
+                const url = keyword 
+                    ? `/api/products?keyword=${encodeURIComponent(keyword)}&page=${page}&page_size=${PAGE_SIZE}` 
+                    : `/api/products?page=${page}&page_size=${PAGE_SIZE}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error('网络请求失败');
+                }
+                
+                const result = await response.json();
+                
+                if (result.pagination) {
+                    totalPages = result.pagination.total_pages;
+                    totalItems = result.pagination.total;
+                }
+                
+                if (result.data && result.data.length > 0) {
+                    products = result.data;
+                } else {
+                    products = [];
+                }
+            } catch (error) {
+                console.error("加载商品数据失败:", error);
+                grid.innerHTML = '<div class="loading">❌ 加载失败，请稍后重试</div>';
+                return;
+            }
+            renderProducts();
+            renderPagination();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProducts('', 1);
+
+            document.getElementById('serviceBtn').addEventListener('click', () => {
+                // 跳转客服界面并带上用户ID
+                const chatUrl = '/chat_redirect.html?user_id=' + encodeURIComponent(currentUserId);
+                window.open(chatUrl, '_blank');
+            });
+
+            const searchBtn = document.querySelector('.search-btn');
+            const searchInput = document.querySelector('.search-input');
+            
+            searchBtn.addEventListener('click', () => {
+                const keyword = searchInput.value.trim();
+                loadProducts(keyword, 1);
+            });
+            
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const keyword = searchInput.value.trim();
+                    loadProducts(keyword, 1);
+                }
+            });
+
+            document.getElementById('prevBtn').addEventListener('click', () => {
+                if (currentPage > 1) {
+                    goToPage(currentPage - 1);
+                }
+            });
+
+            document.getElementById('nextBtn').addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    goToPage(currentPage + 1);
+                }
+            });
+
+            document.getElementById('jumpBtn').addEventListener('click', () => {
+                const jumpPage = parseInt(document.getElementById('pageJump').value);
+                if (jumpPage >= 1 && jumpPage <= totalPages) {
+                    goToPage(jumpPage);
+                }
+            });
+
+            document.getElementById('pageJump').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const jumpPage = parseInt(e.target.value);
+                    if (jumpPage >= 1 && jumpPage <= totalPages) {
+                        goToPage(jumpPage);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

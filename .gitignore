@@ -1,0 +1,37 @@
+# ===== 环境变量（含 API 密钥，禁止提交）=====
+.env
+.env.local
+*.env
+
+# ===== Python 缓存 =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# ===== 数据存储（本地数据，禁止提交）=====
+data/models/
+data/vector_store/
+data/*.db
+data/logs/
+
+# ===== IDE / 编辑器 =====
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ===== 系统文件 =====
+.DS_Store
+Thumbs.db
+
+# ===== 日志 =====
+*.log
+logs/
+
+# ===== 虚拟环境 =====
+venv/
+.venv/
+env/
